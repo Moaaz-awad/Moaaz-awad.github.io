@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safe Eye | Moaz Tamer</title><link rel="stylesheet" href="style.css"></head><body><nav><div class="wrap"><b><a href="index.html" style="color:inherit">Moaz Tamer</a></b><div class="l"><a href="index.html#projects">Projects</a><a href="index.html#skills">Skills</a><a href="index.html#contact">Contact</a></div></div></nav>
+<div class="wrap"><a class="back" href="index.html#projects">&larr; All projects</a>
+<section style="padding-top:20px"><span class="tag">Graduation project, Jan 2026, team of 7</span><h1 style="font-size:clamp(32px,5vw,46px)">Safe Eye: AI surveillance that watches so people don't have to</h1>
+<p class="lead">Traditional cameras only record. Safe Eye analyzes a live IP camera stream with three parallel deep learning models and raises an alert when it sees fire, violence or suspicious behavior.</p>
+<div class="note" style="margin-top:18px"><b>My role:</b> I developed and trained the violence detection model and integrated the AI models and components into the final system.</div></section>
+<section style="padding-top:0"><h2>Demo</h2><video class="vid" controls preload="none" poster="safe-eye.jpg"><source src="safe-eye.mp4" type="video/mp4"></video></section>
+<section style="padding-top:0"><h2>Presenting the work</h2><figure class="pf"><img src="safe-eye-presenting.jpg" alt="Moaz presenting the model fine-tuning slide at the Safe Eye defense"><figcaption>Presenting the violence model fine-tuning (transfer learning from Kinetics-400) at the project presentation.</figcaption></figure></section>
+<section style="padding-top:0"><h2>How it works</h2>
+<div class="flow"><span>TAPO C200 IP camera</span><i>&rarr;</i><span>Shared frame buffer</span><i>&rarr;</i><span>3 models in parallel</span><i>&rarr;</i><span>Priority arbitration</span><i>&rarr;</i><span>Backend + dashboard alert</span></div>
+<ul class="clean"><li><b>Priority logic:</b> Fire &gt; Violence &gt; Suspicious behavior. If several events happen at once, the highest-priority one is raised.</li><li><b>Alert hygiene:</b> each model confirms over time before alerting, and alerts fire only on state changes to avoid flooding.</li><li><b>Edge hardware study:</b> compared ESP32, Arduino, Raspberry Pi, Jetson Nano and Xavier NX for deployment.</li></ul></section>
+<section style="padding-top:0"><h2>The three models</h2><div class="scroll"><table><tr><th>Model</th><th>Approach</th><th>Input</th></tr>
+<tr><td>Violence detection</td><td>MViT video transformer (Kinetics-400 pre-trained), fine-tuned to 2 classes on RWF-2000</td><td>16-frame clips, 224x224</td></tr>
+<tr><td>Fire detection</td><td>YOLOv8s fine-tuned on a custom fire dataset; fire confirmed after 5 consecutive detections</td><td>Live RGB frames</td></tr>
+<tr><td>Suspicious behavior</td><td>YOLOv8 + DeepSORT tracking, MediaPipe pose, BiLSTM classifier</td><td>30 frames x 33 keypoints</td></tr></table></div></section>
+<section style="padding-top:0"><h2>Violence model: what I learned from three training runs</h2><div class="scroll"><table><tr><th>Run</th><th>Dataset</th><th>Result</th></tr>
+<tr><td>1</td><td>fight-detection-surv (~0.6 GB)</td><td>Strong overfitting: ~96% train, ~50% validation</td></tr>
+<tr><td>2</td><td>Surveillance dataset (~5 GB)</td><td>Added cosine LR schedule: ~70% validation</td></tr>
+<tr><td>3</td><td>RWF-2000 (~12 GB)</td><td>Best run: ~87.8% validation accuracy (early stop at epoch 7)</td></tr></table></div>
+<p class="note" style="margin-top:14px">Techniques: transfer learning, label smoothing, cosine LR, weight decay, dropout 0.3. Figures are validation results from the project report.</p></section>
+<section style="padding-top:0"><h2>Challenges</h2><ul class="clean"><li>Low latency in real time on limited hardware</li><li>Balancing false positives against missed events</li><li>Running three models on one stream without interference</li><li>Lighting and occlusion in real camera footage</li></ul></section></div>
+<footer><div class="wrap"><a href="index.html">&larr; Back to portfolio</a></div></footer></body></html>
